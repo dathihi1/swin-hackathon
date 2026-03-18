@@ -1,0 +1,95 @@
+# Agentic AI Fraud Detection System Configuration
+
+data_generation:
+  num_users: 1000
+  num_transactions: 50000
+  fraud_ratio: 0.05
+  fraud_ring_size: 15
+  fraud_ring_shared_devices: 3
+  fraud_ring_shared_ips: 2
+  account_takeover_users: 20
+  synthetic_identity_users: 15
+  seed: 42
+
+preprocessing:
+  feature_columns:
+    - amount
+    - hour_of_day
+    - day_of_week
+    - is_international
+    - device_risk_score
+    - ip_risk_score
+    - session_duration
+    - login_frequency
+    - transaction_velocity_1h
+    - transaction_velocity_24h
+    - avg_amount_7d
+    - amount_deviation
+    - unique_merchants_24h
+    - unique_devices_7d
+
+detection:
+  rule_engine:
+    high_amount_threshold: 10000
+    velocity_threshold_1h: 5
+    velocity_threshold_24h: 20
+    international_amount_threshold: 5000
+    new_device_amount_threshold: 3000
+    odd_hours_start: 1
+    odd_hours_end: 5
+
+  ml_model:
+    type: xgboost
+    params:
+      n_estimators: 200
+      max_depth: 6
+      learning_rate: 0.1
+      subsample: 0.8
+      colsample_bytree: 0.8
+      scale_pos_weight: 19  # ~1/fraud_ratio
+      eval_metric: aucpr
+      random_state: 42
+
+  behavioral:
+    sequence_length: 50
+    embedding_dim: 32
+    hidden_dim: 64
+    num_layers: 2
+    dropout: 0.3
+    deviation_threshold: 2.5
+    lstm_epochs: 30
+    lstm_batch_size: 64
+    lstm_learning_rate: 0.001
+
+  autoencoder:
+    encoding_dim: 8
+    epochs: 50
+    batch_size: 256
+    learning_rate: 0.001
+
+graph:
+  community_detection_resolution: 1.0
+  centrality_threshold: 0.7
+  min_ring_size: 3
+  shared_entity_weight: 0.5
+  temporal_decay_factor: 0.95
+
+agents:
+  confidence_threshold: 0.7
+  escalation_threshold: 0.5
+  max_investigation_depth: 3
+  coordinator:
+    decision_thresholds:
+      approve: 0.3
+      investigate: 0.6
+      decline: 0.85
+
+pipeline:
+  batch_size: 100
+  processing_timeout_ms: 500
+  feature_cache_ttl_seconds: 300
+
+dashboard:
+  refresh_interval_seconds: 5
+  max_alerts_display: 100
+  graph_max_nodes: 200
